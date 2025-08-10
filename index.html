@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>DLTC Booking Checker - Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: auto; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    h1 { margin:0; font-size:1.4rem; }
+    form { margin-top:20px; }
+    input, select, button { padding:10px; margin:6px 0; width:100%; box-sizing:border-box; }
+    ul { list-style:none; padding:0; }
+    li { background:#f6f6f6; margin:6px 0; padding:10px; border-radius:6px; }
+    small { color:#666; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DLTC Booking Checker — Test</h1>
+    <small>Internal test (mock/scraper)</small>
+  </header>
+
+  <form id="searchForm">
+    <label>City / Province</label>
+    <input id="city" placeholder="e.g. Johannesburg" />
+
+    <label>Booking Type</label>
+    <select id="type">
+      <option value="learners">Learner's Test</option>
+      <option value="drivers">Driver's Test</option>
+      <option value="renewal">Licence Renewal</option>
+    </select>
+
+    <button type="submit">Check Availability</button>
+  </form>
+
+  <div id="results"></div>
+
+<script>
+// Replace API_URL placeholder before deploying (or set via build tool)
+const API_URL = "{{API_URL}}"; // e.g. https://your-backend.up.railway.app
+
+document.getElementById('searchForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const city = document.getElementById('city').value;
+  const type = document.getElementById('type').value;
+  const q = new URL(API_URL + '/api/slots');
+  q.searchParams.set('city', city);
+  q.searchParams.set('type', type);
+  try {
+    const res = await fetch(q.toString());
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    const el = document.getElementById('results');
+    if (!data || data.length === 0) {
+      el.innerHTML = '<p>No slots found.</p>';
+      return;
+    }
+    let html = '<h2>Closest Available Dates</h2><ul>';
+    data.forEach(item => {
+      html += `<li><strong>${item.dltc}</strong> — ${item.date} <br/><small>${item.distance || ''}</small></li>`;
+    });
+    html += '</ul>';
+    el.innerHTML = html;
+  } catch (err) {
+    document.getElementById('results').innerHTML = '<p style="color:red">Error: ' + err.message + '</p>';
+  }
+});
+</script>
+</body>
+</html>
