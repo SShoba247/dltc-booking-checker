@@ -10,7 +10,7 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 
 BACKEND_API = os.environ.get("DLTC_BACKEND_API", "http://localhost:5000")
-API_KEY = os.environ.get("DLTC_API_KEY", "changeme")
+API_KEY = os.environ.get("DLTC_API_KEY", "zX8qj5UeV2mL9bYw7HrN3tP0KaJ6cF1o")
 
 def scrape_and_push():
     options = Options()
